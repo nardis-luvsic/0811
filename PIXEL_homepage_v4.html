@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="영화·음악·책·공간 등 흩어진 취향을 연결해 아직 몰랐던 나의 취향을 발견하고 실제 경험으로 확장하는 Active Taste Discovery Platform, PIXEL.">
+<title>PIXEL — Discover What You Didn’t Know You’d Love</title>
+<style>
+:root{
+  --primary:#6558E8;
+  --primary-deep:#5649cf;
+  --secondary:#FF6B4A;
+  --accent:#B7E34A;
+  --canvas:#FAF9F6;
+  --surface:#F1F0EB;
+  --card:#FFFFFF;
+  --ink:#171717;
+  --body:#454541;
+  --muted:#777771;
+  --border:#DEDDD7;
+  --analog:#E86B3C;
+  --dreamy:#A997FF;
+  --immersive:#4056D6;
+  --creative:#FF765D;
+  --explore:#B7E34A;
+  --potential:#DCD5FF;
+  --radius:16px;
+  --radius-lg:32px;
+  --max:1280px;
+  --shadow:0 16px 40px rgba(23,23,23,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--canvas);
+  line-height:1.5;
+}
+a{text-decoration:none;color:inherit}
+button{font:inherit}
+img{max-width:100%;display:block}
+.container{width:min(calc(100% - 48px),var(--max));margin:auto}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(48px,6vw,82px);line-height:.98;letter-spacing:-.055em;margin-bottom:24px}
+h2{font-size:clamp(36px,4.3vw,58px);line-height:1.02;letter-spacing:-.045em;margin-bottom:20px}
+h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+p{color:var(--body)}
+.lead{font-size:20px;max-width:760px;color:var(--body)}
+.small{font-size:13px;color:var(--muted)}
+.header{
+  position:sticky;top:0;z-index:80;
+  background:rgba(250,249,246,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(222,221,215,.8);
+}
+.nav{height:68px;display:flex;align-items:center;gap:28px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.06em;margin-right:auto}
+.nav-links{display:flex;gap:24px;font-size:14px;font-weight:600}
+.nav-links a:hover{color:var(--primary)}
+.menu{display:none;border:0;background:none;font-size:24px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:10px 18px;border-radius:16px;border:1px solid var(--border);
+  font-weight:750;cursor:pointer;transition:.25s ease-out;background:var(--card);color:var(--ink)
+}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.btn.primary:hover{background:var(--primary-deep)}
+.btn.ghost{background:transparent}
+.chip{
+  padding:9px 15px;border-radius:999px;border:1px solid var(--border);
+  background:var(--card);color:var(--ink);font-weight:700;cursor:pointer
+}
+.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+section{padding:88px 0}
+section + section{border-top:1px solid rgba(222,221,215,.65)}
+.hero{min-height:calc(100vh - 68px);display:grid;align-items:center;padding:64px 0 80px}
+.hero-grid,.split{display:grid;grid-template-columns:1.04fr .96fr;gap:64px;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.badge{display:inline-flex;padding:7px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:800;background:white}
+.bauhaus-stage{
+  min-height:560px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);position:relative;overflow:hidden
+}
+.stage-grid{
+  position:absolute;inset:0;
+  background:
+  linear-gradient(to right, transparent 49.8%, rgba(222,221,215,.7) 50%, transparent 50.2%),
+  linear-gradient(to bottom, transparent 49.8%, rgba(222,221,215,.7) 50%, transparent 50.2%);
+}
+.shape{position:absolute;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)}
+.circle{border-radius:50%}.square{border-radius:8px}
+.triangle{
+  width:0!important;height:0!important;background:transparent!important;
+  border-left:42px solid transparent;border-right:42px solid transparent;border-bottom:72px solid var(--dreamy);
+}
+.triangle span{position:absolute;top:29px;left:-24px}
+.you{width:92px;height:92px;left:42%;top:40%;background:var(--ink);color:#fff}
+.analog{width:78px;height:78px;left:14%;top:24%;background:var(--analog)}
+.music{width:74px;height:74px;right:15%;top:22%;background:var(--immersive);color:#fff}
+.book{width:76px;height:76px;left:18%;bottom:17%;background:var(--accent)}
+.place{width:72px;height:72px;right:15%;bottom:18%;background:var(--secondary)}
+.dreamy{right:37%;top:9%}
+.potential-node{
+  width:84px;height:84px;right:6%;top:45%;border:2px dashed var(--primary);
+  background:rgba(220,213,255,.35)
+}
+.line{position:absolute;height:2px;background:var(--border);transform-origin:left center}
+.l1{width:190px;left:22%;top:34%;transform:rotate(20deg)}
+.l2{width:170px;left:50%;top:38%;transform:rotate(-18deg)}
+.l3{width:180px;left:25%;top:62%;transform:rotate(-18deg)}
+.l4{width:175px;left:50%;top:58%;transform:rotate(18deg)}
+.l5{width:120px;left:57%;top:50%;background:linear-gradient(90deg,var(--border),var(--primary))}
+.marquee{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:32px}
+.mini{
+  min-height:112px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between
+}
+.mini strong{font-size:14px}
+.dot{width:18px;height:18px;border-radius:50%}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:36px}
+.step{border-top:3px solid var(--ink);padding-top:16px}
+.step:nth-child(1){border-color:var(--primary)}
+.step:nth-child(2){border-color:var(--secondary)}
+.step:nth-child(3){border-color:var(--accent)}
+.step:nth-child(4){border-color:var(--immersive)}
+.step:nth-child(5){border-color:var(--analog)}
+.masonry{columns:4 260px;column-gap:10px;margin-top:32px}
+.pin{
+  break-inside:avoid;margin-bottom:10px;border-radius:16px;overflow:hidden;background:var(--surface);
+  position:relative;transition:.25s ease-out
+}
+.pin:hover{transform:translateY(-2px)}
+.pin-media{min-height:240px;padding:18px;display:flex;align-items:flex-end}
+.pin.tall .pin-media{min-height:370px}.pin.mid .pin-media{min-height:305px}
+.pin:nth-child(1) .pin-media{background:linear-gradient(150deg,#1d1d1b 0%,#6558e8 100%)}
+.pin:nth-child(2) .pin-media{background:linear-gradient(160deg,#ffb6a5,#ff6b4a)}
+.pin:nth-child(3) .pin-media{background:linear-gradient(140deg,#e5f4ae,#b7e34a)}
+.pin:nth-child(4) .pin-media{background:linear-gradient(145deg,#dcd5ff,#6558e8)}
+.pin:nth-child(5) .pin-media{background:linear-gradient(160deg,#f6d4bd,#e86b3c)}
+.pin .overlay{
+  background:rgba(255,255,255,.94);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800
+}
+.pin-meta{padding:12px 6px 4px}.pin-meta p{font-size:13px;margin-bottom:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.demo-label{display:inline-flex;font-size:10px;font-weight:800;padding:4px 7px;border:1px solid var(--border);border-radius:999px;color:var(--muted);background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 34px}
+.stat{border:1px solid var(--border);background:var(--card);border-radius:16px;padding:22px}
+.stat strong{font-size:32px;display:block;letter-spacing:-.04em}
+.taste-board{
+  min-height:540px;background:var(--card);border:1px solid var(--border);
+  border-radius:32px;position:relative;overflow:hidden
+}
+.taste-board .label{position:absolute;padding:9px 12px;border-radius:999px;background:white;border:1px solid var(--border);font-weight:800;font-size:12px}
+.taste-board .center{position:absolute;left:43%;top:41%;width:92px;height:92px;border-radius:50%;background:var(--ink);color:white;display:grid;place-items:center;font-weight:900}
+.taste-board .a{left:14%;top:25%}.taste-board .b{right:14%;top:23%}.taste-board .c{left:16%;bottom:22%}.taste-board .d{right:16%;bottom:19%}
+.taste-board .e{left:42%;top:11%;background:var(--analog);border-color:var(--analog)}
+.taste-board .f{right:5%;top:46%;border-style:dashed;border-color:var(--primary);background:rgba(220,213,255,.35)}
+.bar{height:10px;border-radius:999px;background:var(--surface);overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;border-radius:inherit}
+.quest{
+  background:var(--ink);color:white;border-radius:32px;padding:44px;position:relative;overflow:hidden
+}
+.quest p{color:#cfcfca}
+.quest-orb{position:absolute;right:-40px;top:-55px;width:240px;height:240px;border-radius:50%;background:var(--primary)}
+.quest-square{position:absolute;right:160px;bottom:-36px;width:120px;height:120px;background:var(--accent);transform:rotate(14deg)}
+.quest>*{position:relative;z-index:2}
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+.evidence-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px}
+.evidence-card strong{font-size:44px;line-height:1;letter-spacing:-.05em;display:block;margin-bottom:12px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.compare>div{border:1px solid var(--border);background:var(--card);border-radius:16px;padding:28px}
+.collection-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.collection-card{background:var(--surface);border-radius:16px;overflow:hidden}
+.collection-visual{height:220px}
+.collection-card:nth-child(1) .collection-visual{background:linear-gradient(135deg,#2c2b28,#6558e8)}
+.collection-card:nth-child(2) .collection-visual{background:linear-gradient(135deg,#f6d4bd,#e86b3c)}
+.collection-card:nth-child(3) .collection-visual{background:linear-gradient(135deg,#e8e4d8,#b7e34a)}
+.collection-meta{padding:18px}
+.onboard{
+  background:var(--card);border:1px solid var(--border);border-radius:32px;padding:30px
+}
+.hidden{display:none!important}
+footer{padding:44px 0;border-top:1px solid var(--border)}
+.footer{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:13px}
+@media(max-width:980px){
+  .hero-grid,.split{grid-template-columns:1fr}
+  .bauhaus-stage{min-height:460px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .stats,.evidence{grid-template-columns:repeat(2,1fr)}
+  .collection-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none;position:absolute;top:68px;left:0;right:0;background:var(--card);padding:24px;flex-direction:column;border-bottom:1px solid var(--border)}
+  .nav-links.open{display:flex}.menu{display:block}.nav>.btn{display:none}
+}
+@media(max-width:640px){
+  .container{width:min(calc(100% - 28px),var(--max))}
+  section{padding:64px 0}
+  .hero{padding:44px 0 64px}
+  .bauhaus-stage{min-height:380px}
+  .marquee,.steps,.stats,.evidence,.compare,.collection-grid{grid-template-columns:1fr}
+  .marquee{display:grid}
+  .masonry{columns:1}
+  .footer{flex-direction:column}
+  .quest{padding:30px}
+  .triangle{border-left-width:32px;border-right-width:32px;border-bottom-width:56px}
+}
+
+/* ===== PIXEL AI TASTE LAB ===== */
+.ai-lab-wrap{
+  position:sticky; top:68px; z-index:70;
+  background:rgba(250,249,246,.96);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.ai-lab{
+  min-height:76px; display:grid;
+  grid-template-columns:minmax(190px,.9fr) minmax(260px,1.5fr) auto;
+  gap:10px; align-items:center; padding:12px 0;
+}
+.ai-key-box,.ai-search-box{
+  height:48px; background:var(--card); border:1px solid var(--border);
+  border-radius:16px; display:flex; align-items:center; gap:8px; padding:0 12px;
+}
+.ai-key-box input,.ai-search-box input{
+  width:100%; border:0; outline:0; background:transparent; color:var(--ink); font:inherit;
+}
+.ai-key-box input::placeholder,.ai-search-box input::placeholder{color:#999}
+.ai-icon{font-size:14px; opacity:.65}
+.ai-analyze-btn{height:48px; white-space:nowrap}
+.ai-note{
+  grid-column:1/-1; margin:-2px 2px 0;
+  font-size:11px; color:var(--muted);
+}
+.ai-results{
+  margin-top:28px; border:1px solid var(--border); background:var(--card);
+  border-radius:32px; overflow:hidden;
+}
+.ai-results-head{
+  padding:26px 28px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:flex-start; gap:20px;
+}
+.ai-results-body{padding:28px}
+.ai-status{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 10px;
+  border-radius:999px;background:var(--surface);font-size:12px;font-weight:800
+}
+.ai-status.loading:before{
+  content:"";width:10px;height:10px;border:2px solid var(--primary);
+  border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-insight{
+  font-size:clamp(24px,3vw,40px);line-height:1.12;letter-spacing:-.035em;
+  max-width:950px;margin-bottom:24px
+}
+.ai-taste-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ai-taste-card{padding:20px;border-radius:16px;border:1px solid var(--border);background:var(--canvas)}
+.ai-taste-card strong{display:block;font-size:24px;letter-spacing:-.03em}
+.ai-taste-card small{color:var(--muted)}
+.ai-rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.ai-rec{padding:18px;border:1px solid var(--border);border-radius:16px}
+.ai-quest{
+  margin-top:20px;padding:24px;border-radius:24px;background:var(--ink);color:white;
+  position:relative;overflow:hidden
+}
+.ai-quest p{color:#ccc}.ai-quest:after{
+  content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+  right:-40px;top:-50px;background:var(--primary)
+}
+.ai-quest>*{position:relative;z-index:1}
+.ai-error{padding:18px;border-radius:16px;background:#fff0f0;color:#8a2525;border:1px solid #efcccc}
+.image-pin img,.collection-visual img,.quest-photo img{
+  width:100%;height:100%;object-fit:cover;display:block
+}
+.image-pin .pin-media{padding:0;position:relative}
+.image-pin .overlay{position:absolute;left:14px;bottom:14px}
+.quest-photo{
+  width:min(480px,100%); aspect-ratio:4/3; border-radius:20px; overflow:hidden;
+  margin:22px 0; border:1px solid #3a3a38
+}
+.photo-credit{font-size:10px;color:#aaa;margin-top:5px}
+.hero-collage{
+  position:absolute;inset:0;display:grid;grid-template-columns:1.1fr .9fr;gap:8px;
+  padding:14px;opacity:.23
+}
+.hero-collage img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.bauhaus-stage > .stage-grid,.bauhaus-stage > .line,.bauhaus-stage > .shape{z-index:2}
+.hero-collage{z-index:1}
+@media(max-width:980px){
+  .ai-lab{grid-template-columns:1fr 1fr}
+  .ai-analyze-btn{grid-column:1/-1}
+  .ai-taste-grid{grid-template-columns:repeat(2,1fr)}
+  .ai-rec-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .ai-lab-wrap{top:68px}
+  .ai-lab{grid-template-columns:1fr}
+  .ai-key-box,.ai-search-box,.ai-analyze-btn{grid-column:1}
+  .ai-note{grid-column:1}
+  .ai-results-head{flex-direction:column}
+  .ai-taste-grid,.ai-rec-grid{grid-template-columns:1fr}
+}
+
+
+/* ===== v4 refinement ===== */
+.ai-lab-wrap{position:sticky;top:68px;z-index:70;background:var(--card);border-bottom:1px solid var(--border);backdrop-filter:none}
+.ai-lab{min-height:58px;display:grid;grid-template-columns:minmax(180px,.8fr) 170px minmax(260px,1.35fr) auto;gap:8px;align-items:center;padding:5px 0}
+.ai-key-box,.ai-model-box,.ai-search-box{height:42px;background:var(--canvas);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 11px}
+.ai-model-box select{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:12px}
+.ai-analyze-btn{height:42px;min-height:42px;border-radius:12px}
+.ai-note{display:none}
+.bauhaus-stage .shape,.bauhaus-stage .line{transition:transform .25s ease,opacity .25s ease,background .25s ease}
+.bauhaus-stage:hover .line{background:rgba(101,88,232,.55);height:3px}
+.bauhaus-stage .shape:hover{transform:translateY(-6px) scale(1.05);z-index:5}
+.potential-node{opacity:.62;border-color:var(--primary)!important}
+.pin{transition:transform .25s ease}.pin:hover{transform:translateY(-3px)}
+.pin img,.collection-visual img,.quest-photo img{filter:saturate(.86)}
+.step{position:relative;transition:.25s ease}
+.step:after{content:"→";position:absolute;right:-11px;top:15px;color:var(--border);font-size:18px}
+.step:last-child:after{display:none}
+.step:hover{transform:translateY(-3px);color:var(--primary)}
+.step-icon{width:28px;height:28px;margin-bottom:16px;background:var(--primary)}
+.step:nth-child(2) .step-icon{border-radius:50%;background:var(--secondary)}
+.step:nth-child(3) .step-icon{width:0;height:0;background:none;border-left:15px solid transparent;border-right:15px solid transparent;border-bottom:27px solid var(--accent)}
+.step:nth-child(4) .step-icon{border-radius:50%;background:var(--immersive)}
+.step:nth-child(5) .step-icon{background:var(--analog);transform:rotate(45deg)}
+.report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.report-card{padding:26px;border:1px solid var(--border);border-radius:16px;background:var(--card);min-height:235px}
+.report-card .score{font-size:44px;font-weight:900;letter-spacing:-.05em;line-height:1;margin:14px 0}
+.report-card h3{font-size:28px}
+.ai-image-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ai-image-card{border-radius:16px;overflow:hidden;background:var(--surface)}
+.ai-image-card img{width:100%;height:180px;object-fit:cover;filter:saturate(.86)}
+.ai-image-card div{padding:12px}.ai-image-card p{font-size:12px;margin:0}
+.taste-layout{display:grid;grid-template-columns:.78fr 1.45fr .78fr;gap:14px;margin-top:28px}
+.taste-column{border:1px solid var(--border);border-radius:20px;background:var(--card);padding:22px}
+.taste-flow{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;text-align:center}
+.surface-row,.deep-row,.potential-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.flow-pill{padding:8px 11px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:800;background:var(--canvas)}
+.deep-row .flow-pill{background:var(--ink);color:#fff}
+.potential-list{display:grid;gap:10px}.potential-item{border:2px dashed var(--primary);opacity:.64;border-radius:16px;padding:14px;font-weight:800}
+.flow-arrow{color:var(--muted);font-size:20px}
+.quest-v4{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.quest-v4 .quest-photo{width:100%;aspect-ratio:1.1;margin:0;border-radius:24px}
+.quest-match{font-size:56px;font-weight:900;letter-spacing:-.05em;color:var(--accent);line-height:1}
+.quest-tags{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.quest-tag{padding:8px 11px;border:1px solid #444;border-radius:999px;font-size:12px;color:#ddd}
+.collection-v4{columns:3 260px;column-gap:12px}.collection-v4 .collection-card{break-inside:avoid;margin-bottom:12px}.collection-v4 .collection-visual{height:auto;aspect-ratio:4/3}.collection-v4 .collection-card:nth-child(2) .collection-visual{aspect-ratio:3/4}
+@media(max-width:980px){
+ .ai-lab{grid-template-columns:1fr 160px 1fr}.ai-analyze-btn{grid-column:1/-1}
+ .report-grid,.taste-layout{grid-template-columns:1fr}.quest-v4{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .ai-lab{grid-template-columns:1fr}.ai-key-box,.ai-model-box,.ai-search-box,.ai-analyze-btn{grid-column:1}
+ .report-grid,.ai-image-strip{grid-template-columns:1fr}.collection-v4{columns:1}
+}
+
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+    <a href="#home" class="logo">PIXEL</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#discover">Discover</a>
+      <a href="#taste-map">Taste Map</a>
+      <a href="#quest">Quest</a>
+      <a href="#collection">Collection</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="btn primary" href="#onboarding">Start Exploring</a>
+    <button class="menu" id="menu" aria-label="메뉴 열기">☰</button>
+  </div>
+</header>
+
+<div class="ai-lab-wrap">
+  <div class="container ai-lab">
+    <label class="ai-key-box" title="이 탭에서만 사용되며 저장하지 않습니다.">
+      <span class="ai-icon">API KEY</span>
+      <input id="geminiKey" type="password" autocomplete="off" placeholder="Gemini API Key" />
+    </label>
+    <label class="ai-model-box">
+      <span class="ai-icon">MODEL</span>
+      <select id="geminiModel">
+        <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+        <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+      </select>
+    </label>
+    <label class="ai-search-box">
+      <span class="ai-icon">✦</span>
+      <input id="tasteKeyword" type="text" placeholder="키워드 — 예: 재즈, 필름카메라, 여름밤" />
+    </label>
+    <button class="btn primary ai-analyze-btn" id="aiAnalyzeBtn">비슷한 취향 찾기</button>
+    <div class="ai-note">키는 저장하지 않고 현재 탭에서만 사용합니다.</div>
+  </div>
+</div>
+<main>
+<section class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <span class="badge">ACTIVE TASTE DISCOVERY PLATFORM</span>
+      <h1>아직 몰랐던<br>나의 취향을 발견하다.</h1>
+      <p class="lead">영화, 음악, 웹툰, 책, 공간에 흩어진 취향을 하나의 Taste Map으로 연결하고, 아직 경험하지 않은 취향을 현실에서 발견합니다.</p>
+      <div class="actions">
+        <a class="btn primary" href="#onboarding">나의 Taste Map 만들기</a>
+        <a class="btn ghost" href="#how">PIXEL 알아보기</a>
+      </div>
+    </div>
+    <div class="bauhaus-stage" aria-label="PIXEL Taste Map visual">
+      <div class="hero-collage" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1773062189964-75a471b19934?auto=format&fit=crop&q=82&w=1400" alt="">
+        <img src="https://images.unsplash.com/photo-1755613495591-5b86c76a9df6?auto=format&fit=crop&q=82&w=1400" alt="">
+      </div>
+      <div class="stage-grid"></div>
+      <div class="line l1"></div><div class="line l2"></div><div class="line l3"></div><div class="line l4"></div><div class="line l5"></div>
+      <div class="shape circle you">YOU</div>
+      <div class="shape square analog">ANALOG</div>
+      <div class="shape circle music">MUSIC</div>
+      <div class="shape square book">BOOK</div>
+      <div class="shape circle place">PLACE</div>
+      <div class="shape triangle dreamy"><span>DREAMY</span></div>
+      <div class="shape circle potential-node">CRAFT ?</div>
+    </div>
+  </div>
+</section>
+
+
+<section id="ai-discovery">
+  <div class="container">
+    <div class="eyebrow">AI Taste Insight</div>
+    <h2>하나의 키워드에서<br>비슷한 취향을 발견합니다.</h2>
+    <p class="lead">상단에 키워드를 입력하면 Gemini가 취향의 공통 패턴을 분석하고, 비슷한 취향과 새로운 연결을 이미지와 함께 제안합니다.</p>
+    <div class="ai-results" id="aiResults">
+      <div class="ai-results-head">
+        <div><span class="demo-label">EXAMPLE REPORT</span><h3 style="margin-top:12px">Keyword: 재즈</h3></div>
+        <span class="ai-status" id="aiStatus">DEMO</span>
+      </div>
+      <div class="ai-results-body" id="aiResultsBody">
+        <div class="report-grid">
+          <article class="report-card"><div class="eyebrow">Deep Taste</div><h3>ANALOG</h3><div class="score" style="color:var(--analog)">87%</div><p>영화·음악·공간에서 물성, 느린 소비, 몰입의 패턴이 반복됩니다.</p></article>
+          <article class="report-card"><div class="eyebrow">Potential Taste</div><h3>CRAFT</h3><div class="score" style="color:var(--primary)">81%</div><p>아날로그와 창작 성향이 연결되어 Craft 경험을 좋아할 가능성이 높습니다.</p></article>
+          <article class="report-card"><div class="eyebrow">Connection</div><h3>영화 × 음악 × 공간</h3><div class="score" style="color:var(--accent)">↗</div><p>서로 다른 영역에서 조용함과 몰입이라는 공통 패턴이 나타납니다.</p></article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="eyebrow">Taste Universe</div>
+    <h2>Your taste is everywhere.</h2>
+    <p class="lead">하나의 장르가 아니라 서로 다른 선택 사이에 반복되는 패턴을 봅니다.</p>
+    <div class="marquee">
+      <div class="mini"><div class="dot" style="background:var(--immersive)"></div><strong>Movie</strong><span class="small">독립영화 · 느린 호흡 · 아날로그 무드</span></div>
+      <div class="mini"><div class="dot" style="background:var(--dreamy)"></div><strong>Music</strong><span class="small">Jazz · Ambient · Indie</span></div>
+      <div class="mini"><div class="dot" style="background:var(--primary)"></div><strong>Webtoon / Book</strong><span class="small">에세이 · 그래픽노블 · 사색적 이야기</span></div>
+      <div class="mini"><div class="dot" style="background:var(--accent)"></div><strong>Place</strong><span class="small">독립서점 · 작은 갤러리 · 조용한 카페</span></div>
+      <div class="mini"><div class="dot" style="background:var(--secondary)"></div><strong>Fashion</strong><span class="small">Minimal · Vintage · Natural Texture</span></div>
+      <div class="mini"><div class="dot" style="background:var(--analog)"></div><strong>Activity</strong><span class="small">필름사진 · 전시 · 공예 · 산책</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="container">
+    <div class="eyebrow">The Problem</div>
+    <h2>추천은 이미 충분합니다.<br>문제는 취향이 흩어져 있다는 것입니다.</h2>
+    <p class="lead">영화 앱은 당신의 영화를 알고, 음악 앱은 당신의 음악을 압니다. PIXEL은 그 사이의 당신을 봅니다.</p>
+    <div class="steps">
+      <div class="step"><span class="small">01</span><div class="step-icon"></div><h3>CONNECT</h3><p>흩어진 취향 통합</p></div>
+      <div class="step"><span class="small">02</span><div class="step-icon"></div><h3>ANALYZE</h3><p>Deep Taste 발견</p></div>
+      <div class="step"><span class="small">03</span><div class="step-icon"></div><h3>DISCOVER</h3><p>Potential Taste</p></div>
+      <div class="step"><span class="small">04</span><div class="step-icon"></div><h3>EXPERIENCE</h3><p>Taste Quest</p></div>
+      <div class="step"><span class="small">05</span><div class="step-icon"></div><h3>EVOLVE</h3><p>Taste Map 진화</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="discover">
+  <div class="container">
+    <div class="eyebrow">Discover</div>
+    <h2>새로운 콘텐츠가 아니라<br>새로운 취향을 탐색하세요.</h2>
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">For You</button>
+      <button class="chip" data-filter="known">Known Taste</button>
+      <button class="chip" data-filter="potential">Potential Taste</button>
+    </div>
+    <div class="masonry" id="discoverGrid">
+      <article class="pin tall image-pin" data-type="known">
+        <div class="pin-media"><img loading="lazy" src="https://images.unsplash.com/photo-1773062189964-75a471b19934?auto=format&fit=crop&q=82&w=1400" alt="빈티지 레코드 플레이어"><span class="overlay">Analog</span></div>
+        <div class="pin-meta"><h3>Vinyl Listening</h3><p>Analog · Slow · Reflective</p></div>
+      </article>
+      <article class="pin mid image-pin" data-type="known">
+        <div class="pin-media"><img loading="lazy" src="https://images.unsplash.com/photo-1761728719776-2e20fde6ea8c?auto=format&fit=crop&q=82&w=1400" alt="조용한 카페 인테리어"><span class="overlay">Immersive</span></div>
+        <div class="pin-meta"><h3>Quiet Cafe</h3><p>Intimate · Slow · Calm</p></div>
+      </article>
+      <article class="pin tall image-pin" data-type="potential">
+        <div class="pin-media"><img loading="lazy" src="https://images.unsplash.com/photo-1720176472643-731fc581b10e?auto=format&fit=crop&q=82&w=1400" alt="도예 작업 장면"><span class="overlay">81% Potential</span></div>
+        <div class="pin-meta"><h3>Craft</h3><p>재즈·필름사진·독립영화에서 발견된 공통 패턴과 연결됩니다.</p></div>
+      </article>
+      <article class="pin image-pin" data-type="known">
+        <div class="pin-media"><img loading="lazy" src="https://images.unsplash.com/photo-1755613495591-5b86c76a9df6?auto=format&fit=crop&q=82&w=1400" alt="독립서점 인테리어"><span class="overlay">Slow</span></div>
+        <div class="pin-meta"><h3>Independent Bookstore</h3><p>Slow · Intimate · Curated</p></div>
+      </article>
+      <article class="pin mid image-pin" data-type="potential">
+        <div class="pin-media"><img loading="lazy" src="https://images.unsplash.com/photo-1761728719776-2e20fde6ea8c?auto=format&fit=crop&q=82&w=1400" alt="여유로운 공간"><span class="overlay">Potential</span></div>
+        <div class="pin-meta"><h3>Slow Travel</h3><p>Explorative · Reflective · Local</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="taste-map">
+  <div class="container">
+    <div class="eyebrow">My Taste Map</div>
+    <h2>Your taste isn't a list.<br>It's a map.</h2>
+    <span class="demo-label">EXAMPLE PROFILE · DEMO DATA</span>
+    <div class="stats">
+      <div class="stat"><span class="small">Taste Explored</span><strong>38%</strong></div>
+      <div class="stat"><span class="small">New Pixels</span><strong>12</strong></div>
+      <div class="stat"><span class="small">Quests</span><strong>8</strong></div>
+      <div class="stat"><span class="small">Positive Surprise</span><strong>71%</strong></div>
+    </div>
+    <div class="taste-layout">
+      <div class="taste-column">
+        <div class="eyebrow">Deep Taste Score</div>
+        <h3>Analog</h3><div class="bar"><i style="width:87%;background:var(--analog)"></i></div>
+        <h3>Dreamy</h3><div class="bar"><i style="width:82%;background:var(--dreamy)"></i></div>
+        <h3>Immersive</h3><div class="bar"><i style="width:78%;background:var(--immersive)"></i></div>
+        <h3>Slow</h3><div class="bar"><i style="width:74%;background:var(--accent)"></i></div>
+        <h3>Creative</h3><div class="bar"><i style="width:70%;background:var(--secondary)"></i></div>
+      </div>
+      <div class="taste-column taste-flow">
+        <div><div class="eyebrow">Surface Taste</div><div class="surface-row"><span class="flow-pill">FILM</span><span class="flow-pill">MUSIC</span><span class="flow-pill">BOOK</span><span class="flow-pill">PLACE</span><span class="flow-pill">FASHION</span></div></div>
+        <div class="flow-arrow">↓</div>
+        <div><div class="eyebrow">Deep Taste</div><div class="deep-row"><span class="flow-pill">ANALOG</span><span class="flow-pill">SLOW</span><span class="flow-pill">IMMERSIVE</span></div></div>
+        <p>서로 다른 Surface Taste에서 반복되는 감각을 하나의 Deep Taste 구조로 연결합니다.</p>
+      </div>
+      <div class="taste-column">
+        <div class="eyebrow">Potential Taste</div>
+        <h2 style="font-size:34px">Unexplored</h2>
+        <div class="potential-list"><div class="potential-item">CRAFT · 81%</div><div class="potential-item">ARCHIVE · 76%</div><div class="potential-item">NATURE · 69%</div></div>
+        <p style="margin-top:18px">Known Taste와 연결되지만 아직 직접 확인하지 않은 취향입니다.</p>
+        <a class="btn" href="#quest">Taste Quest 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="quest">
+  <div class="container">
+    <div class="quest">
+      <div class="quest-orb"></div><div class="quest-square"></div>
+      <div class="quest-v4">
+        <div class="quest-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1720176472643-731fc581b10e?auto=format&fit=crop&q=82&w=1400" alt="도예 체험 예시 이미지"></div>
+        <div>
+          <span class="demo-label">DEMO QUEST</span>
+          <div class="eyebrow" style="color:#aaa;margin-top:16px">We found an unexplored part of you</div>
+          <h2 style="margin-bottom:8px">CRAFT</h2>
+          <div class="quest-match">81% MATCH</div>
+          <h3 style="font-size:28px;margin-top:22px">이번 주, 도예를 60분 경험해보세요.</h3>
+          <p>Analog × Creative × Immersive에서 발견된 패턴을 실제 Craft 경험으로 확인합니다.</p>
+          <div class="quest-tags"><span class="quest-tag">60 MIN</span><span class="quest-tag">₩20,000 내외</span><span class="quest-tag">NEARBY</span></div>
+          <button class="btn primary" id="questBtn">새로운 취향 시험하기</button>
+          <div id="questResult" class="hidden"><hr style="border:0;border-top:1px solid #3a3a38;margin:22px 0"><p>경험하기 전 예상 만족도를 기록해 주세요. Quest 완료 후 실제 만족도와 비교해 새로운 Taste Pixel을 확인합니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="collection">
+  <div class="container">
+    <div class="eyebrow">Collection</div>
+    <h2>당신이 좋아한 것들이<br>취향의 증거가 됩니다.</h2>
+    <div class="collection-v4">
+      <article class="collection-card"><div class="collection-visual"><img loading="lazy" src="https://images.unsplash.com/photo-1773062189964-75a471b19934?auto=format&fit=crop&q=82&w=1400" alt="레코드 플레이어"></div><div class="collection-meta"><h3>Vinyl Listening</h3><p>Analog</p></div></article>
+      <article class="collection-card"><div class="collection-visual"><img loading="lazy" src="https://images.unsplash.com/photo-1720176472643-731fc581b10e?auto=format&fit=crop&q=82&w=1400" alt="도예 체험"></div><div class="collection-meta"><h3>Ceramic Workshop</h3><p>Creative</p></div></article>
+      <article class="collection-card"><div class="collection-visual"><img loading="lazy" src="https://images.unsplash.com/photo-1755613495591-5b86c76a9df6?auto=format&fit=crop&q=82&w=1400" alt="독립서점"></div><div class="collection-meta"><h3>Independent Bookstore</h3><p>Slow</p></div></article>
+    <article class="collection-card"><div class="collection-visual"><img loading="lazy" src="https://images.unsplash.com/photo-1720176472643-731fc581b10e?auto=format&fit=crop&q=82&w=1400" alt="문화 공간"></div><div class="collection-meta"><h3>Quiet Spaces</h3><p>PLACE · Immersive</p></div></article>
+      <article class="collection-card"><div class="collection-visual"><img loading="lazy" src="https://images.unsplash.com/photo-1755613495591-5b86c76a9df6?auto=format&fit=crop&q=82&w=1400" alt="공예 경험"></div><div class="collection-meta"><h3>Craft Experiences</h3><p>ACTIVITY · Creative</p></div></article>
+      </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="eyebrow">Why PIXEL</div>
+    <h2>Recommendations repeat your taste.<br>PIXEL expands it.</h2>
+    <div class="compare">
+      <div><div class="eyebrow">Traditional Recommendation</div><h3>Known Taste → Similar Content</h3><p>결과: 더 많은 콘텐츠</p></div>
+      <div><div class="eyebrow">PIXEL</div><h3>Taste → Hypothesis → Experience → Discovery</h3><p>결과: 새롭게 발견한 나의 취향</p></div>
+    </div>
+
+    <div style="margin-top:64px">
+      <div class="eyebrow">Market Evidence</div>
+      <h2>사람들은 이미<br>새로운 경험을 찾고 있습니다.</h2>
+      <div class="evidence">
+        <div class="evidence-card"><strong style="color:var(--primary)">70.2%</strong><h3>Experience</h3><p>2025년 사회조사 기준 지난 1년 국내관광 경험률.</p></div>
+        <div class="evidence-card"><strong style="color:var(--secondary)">57.7%</strong><h3>Culture</h3><p>2025년 사회조사 기준 문화예술·스포츠 현장 관람 경험률.</p></div>
+        <div class="evidence-card"><strong style="color:var(--accent)">Self Digging</strong><h3>Exploring Identity</h3><p>신한카드가 2025 소비 트렌드로 제시한 자기탐색 소비 흐름.</p></div>
+      </div>
+      <p class="small" style="margin-top:14px">※ 위 수치는 PIXEL 사용의향이 아니라 실제 경험·문화활동에 대한 시장 기반을 보여주는 외부 근거입니다.</p>
+    </div>
+
+    <div style="margin-top:64px">
+      <div class="eyebrow">Business Model</div>
+      <div class="collection-grid">
+        <div class="collection-card"><div class="collection-meta"><h3>Experience Commission</h3><p>Taste Quest가 실제 체험으로 연결될 때 발생하는 제휴 수수료.</p></div></div>
+        <div class="collection-card"><div class="collection-meta"><h3>Premium Taste Analytics</h3><p>상세 Taste Graph, Timeline, 월간·연간 리포트.</p></div></div>
+        <div class="collection-card"><div class="collection-meta"><h3>Partnership Opportunities</h3><p>Craft Studio · Gallery · Independent Bookstore · Cultural Space · Activity Host.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="onboarding">
+  <div class="container split">
+    <div>
+      <div class="eyebrow">Start Exploring</div>
+      <h2>첫 Taste Map을<br>만들어보세요.</h2>
+      <p class="lead">좋아하는 영역을 선택하면 PIXEL이 서로 다른 취향 사이의 공통 패턴을 찾습니다.</p>
+    </div>
+    <div class="onboard">
+      <h3>무엇을 좋아하나요?</h3>
+      <p>여러 개를 선택해보세요.</p>
+      <div class="filters" id="onboardingChoices">
+        <button class="chip">Movie</button><button class="chip">Music</button><button class="chip">Webtoon</button>
+        <button class="chip">Book</button><button class="chip">Place</button><button class="chip">Fashion</button><button class="chip">Activity</button>
+      </div>
+      <button class="btn primary" id="analyzeBtn">Taste 분석하기</button>
+      <div id="analysisResult" class="hidden">
+        <hr style="border:0;border-top:1px solid var(--border);margin:26px 0">
+        <span class="demo-label">DEMO RESULT</span>
+        <div class="eyebrow" style="margin-top:14px">We found a pattern</div>
+        <h2 style="font-size:34px">Analog × Slow × Immersive</h2>
+        <p>서로 다른 영역에서 선택한 콘텐츠에서 낮은 자극, 천천히 몰입하는 경험, 물성 있는 아날로그 감각이라는 공통 패턴을 발견했습니다.</p>
+        <a class="btn" href="#taste-map">내 Taste Map 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container footer">
+    <strong style="color:var(--ink)">PIXEL</strong>
+    <span>Partnership · Research · Contact · Demo imagery: Unsplash</span>
+    <span>© PIXEL</span>
+  </div>
+</footer>
+
+<script>
+const menu=document.getElementById('menu');
+const nav=document.getElementById('navLinks');
+menu.addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+
+document.querySelectorAll('#filters .chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#filters .chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('#discoverGrid .pin').forEach(card=>{
+      card.classList.toggle('hidden',f!=='all' && card.dataset.type!==f);
+    });
+  });
+});
+
+document.querySelectorAll('#onboardingChoices .chip').forEach(btn=>{
+  btn.addEventListener('click',()=>btn.classList.toggle('active'));
+});
+
+document.getElementById('analyzeBtn').addEventListener('click',()=>{
+  document.getElementById('analysisResult').classList.remove('hidden');
+});
+
+document.getElementById('questBtn').addEventListener('click',()=>{
+  document.getElementById('questResult').classList.remove('hidden');
+});
+
+
+/* ===== Gemini keyword taste discovery ===== */
+const TASTE_ANALYSIS_INSTRUCTIONS = `
+당신은 PIXEL의 취향 분석 엔진이다.
+사용자가 입력한 키워드와 "비슷한 취향"을 찾아야 한다.
+단순 동의어가 아니라 분위기, 감각, 소비 방식, 문화적 맥락이 비슷한 취향을 서로 다른 영역에서 연결한다.
+
+규칙:
+- 사용자가 입력한 키워드를 중심으로 Deep Taste, Potential Taste, Connection을 도출한다.
+- 영화, 음악, 책, 공간, 패션, 음식, 창작, 취미 등 서로 다른 영역을 적극적으로 연결한다.
+- 추천은 "왜 비슷한 취향인지" 설명 가능해야 한다.
+- 실제로 존재하는 특정 작품/장소를 꾸며내지 말고, 일반적인 취향/활동 범주를 우선한다.
+- 위험하거나 연령 제한이 있는 활동은 제안하지 않는다.
+- 사용자의 성격이나 정체성을 단정하지 않는다.
+- 한국어로 짧고 감각적으로 작성한다.
+- image_query는 결과 분위기를 표현할 수 있는 영어 Unsplash 검색 키워드 2~4단어로 작성한다.
+- JSON 이외의 텍스트는 출력하지 않는다.
+
+JSON:
+{
+ "keyword":"입력 키워드",
+ "deep_taste":{"label":"핵심 Deep Taste","score":0,"description":"설명"},
+ "potential_taste":{"label":"잠재 취향","score":0,"description":"설명"},
+ "connection":{"label":"예: 영화 × 음악 × 공간","description":"공통 연결 설명"},
+ "similar_tastes":[
+   {"title":"비슷한 취향","domain":"MUSIC/BOOK/FILM/SPACE/FASHION/ACTIVITY/FOOD/CRAFT","tags":["tag1","tag2"],"why":"이유","image_query":"english image keywords"},
+   {"title":"비슷한 취향","domain":"...","tags":["tag1","tag2"],"why":"이유","image_query":"english image keywords"},
+   {"title":"비슷한 취향","domain":"...","tags":["tag1","tag2"],"why":"이유","image_query":"english image keywords"}
+ ],
+ "quest":{"title":"30~90분의 안전하고 간단한 취향 실험","duration":"60 MIN","budget":"무료 또는 예시 비용"}
+}`;
+
+const FALLBACK_IMAGES = [
+  "https://images.unsplash.com/photo-1773062189964-75a471b19934?auto=format&fit=crop&q=82&w=1000",
+  "https://images.unsplash.com/photo-1720176472643-731fc581b10e?auto=format&fit=crop&q=82&w=1000",
+  "https://images.unsplash.com/photo-1755613495591-5b86c76a9df6?auto=format&fit=crop&q=82&w=1000"
+];
+
+function escapeHtml(v=""){
+ return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+function extractGeminiText(data){
+ return data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim() || "";
+}
+function cleanJson(text){
+ return text.replace(/^```json\s*/i,"").replace(/^```\s*/,"").replace(/\s*```$/,"").trim();
+}
+function renderGeminiResult(r){
+ const deep=r.deep_taste||{}, pot=r.potential_taste||{}, con=r.connection||{};
+ const similar=(r.similar_tastes||[]).slice(0,3);
+ document.querySelector('#aiResults .ai-results-head h3').textContent=`Keyword: ${r.keyword || document.getElementById('tasteKeyword').value}`;
+ document.getElementById('aiResultsBody').innerHTML=`
+   <div class="report-grid">
+    <article class="report-card"><div class="eyebrow">Deep Taste</div><h3>${escapeHtml(deep.label)}</h3><div class="score" style="color:var(--analog)">${Number(deep.score)||0}%</div><p>${escapeHtml(deep.description)}</p></article>
+    <article class="report-card"><div class="eyebrow">Potential Taste</div><h3>${escapeHtml(pot.label)}</h3><div class="score" style="color:var(--primary)">${Number(pot.score)||0}%</div><p>${escapeHtml(pot.description)}</p></article>
+    <article class="report-card"><div class="eyebrow">Connection</div><h3>${escapeHtml(con.label)}</h3><div class="score" style="color:var(--accent)">↗</div><p>${escapeHtml(con.description)}</p></article>
+   </div>
+   <div style="margin-top:30px"><div class="eyebrow">Similar Taste Discovery</div><h2 style="font-size:34px;margin-top:8px">비슷한 취향</h2></div>
+   <div class="ai-image-strip">
+    ${similar.map((s,i)=>`<article class="ai-image-card"><img src="${FALLBACK_IMAGES[i%FALLBACK_IMAGES.length]}" alt="${escapeHtml(s.title)}"><div><span class="demo-label">${escapeHtml(s.domain)}</span><h3 style="margin-top:9px">${escapeHtml(s.title)}</h3><p>${escapeHtml((s.tags||[]).join(" · "))}</p><p style="margin-top:8px">${escapeHtml(s.why)}</p></div></article>`).join("")}
+   </div>
+   <div class="ai-quest"><small>TASTE QUEST</small><h3>${escapeHtml(r.quest?.title||"")}</h3><p>${escapeHtml(r.quest?.duration||"")} · ${escapeHtml(r.quest?.budget||"")}</p></div>`;
+}
+
+async function runTasteAI(){
+ const key=document.getElementById('geminiKey').value.trim();
+ const model=document.getElementById('geminiModel').value;
+ const keyword=document.getElementById('tasteKeyword').value.trim();
+ const status=document.getElementById('aiStatus');
+ const body=document.getElementById('aiResultsBody');
+ const btn=document.getElementById('aiAnalyzeBtn');
+
+ if(!key){body.innerHTML='<div class="ai-error">Gemini API Key를 입력해 주세요.</div>';return;}
+ if(!keyword){body.innerHTML='<div class="ai-error">비슷한 취향을 찾을 키워드를 입력해 주세요.</div>';return;}
+
+ status.textContent='ANALYZING';status.classList.add('loading');btn.disabled=true;btn.textContent='찾는 중…';
+ document.getElementById('ai-discovery').scrollIntoView({behavior:'smooth'});
+
+ try{
+   const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+   const response=await fetch(endpoint,{
+     method:'POST',
+     headers:{'Content-Type':'application/json','x-goog-api-key':key},
+     body:JSON.stringify({
+       systemInstruction:{parts:[{text:TASTE_ANALYSIS_INSTRUCTIONS}]},
+       contents:[{role:'user',parts:[{text:`키워드 "${keyword}"와 감각·분위기·문화적 맥락이 비슷한 취향을 찾아줘.`}]}],
+       generationConfig:{responseMimeType:'application/json',temperature:0.8}
+     })
+   });
+   const data=await response.json();
+   if(!response.ok) throw new Error(data?.error?.message || `Gemini API 오류 (${response.status})`);
+   const text=extractGeminiText(data);
+   if(!text) throw new Error('Gemini 응답이 비어 있습니다.');
+   renderGeminiResult(JSON.parse(cleanJson(text)));
+   status.textContent='GEMINI INSIGHT';
+ }catch(err){
+   console.error(err);status.textContent='ERROR';
+   body.innerHTML=`<div class="ai-error"><strong>분석에 실패했습니다.</strong><br>${escapeHtml(err.message)}</div>`;
+ }finally{
+   status.classList.remove('loading');btn.disabled=false;btn.textContent='비슷한 취향 찾기';
+ }
+}
+document.getElementById('aiAnalyzeBtn').addEventListener('click',runTasteAI);
+document.getElementById('tasteKeyword').addEventListener('keydown',e=>{if(e.key==='Enter')runTasteAI();});
+</script>
+</body>
+</html>
